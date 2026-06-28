@@ -19,6 +19,7 @@
 #include "tig/view.h"
 #include "tig/draw.h"
 #include "tig/display.h"
+#include "tig/navbar.h"
 #include "tig/watch.h"
 
 #ifdef HAVE_READLINE
@@ -243,13 +244,13 @@ redraw_display_separator(bool clear)
 static void create_or_move_display_separator(int height, int x)
 {
 	if (!display_sep) {
-		display_sep = newwin(height, 1, 0, x);
+		display_sep = newwin(height, 1, 1, x);
 		if (!display_sep)
 			die("Failed to create separator window");
 
 	} else {
 		wresize(display_sep, height, 1);
-		mvwin(display_sep, 0, x);
+		mvwin(display_sep, 1, x);
 	}
 }
 
@@ -274,8 +275,8 @@ resize_display(void)
 
 	getmaxyx(stdscr, height, width);
 
-	/* Make room for the status window. */
-	base->height = height - 1;
+	/* Make room for the status window and navbar. */
+	base->height = height - 2;
 	base->width = width;
 
 	vsplit = vertical_split_is_enabled(opt_vertical_split, height, width);
@@ -306,7 +307,10 @@ resize_display(void)
 	/* Make room for the title bar. */
 	base->height -= 1;
 
-	x = y = 0;
+	resize_navbar(width);
+
+	x = 0;
+	y = 1; /* Row 0 is the navbar. */
 
 	foreach_displayed_view (view, i) {
 		if (!display_win[i]) {
@@ -353,6 +357,7 @@ redraw_display(bool clear)
 	}
 
 	redraw_display_separator(clear);
+	redraw_navbar();
 }
 
 static bool

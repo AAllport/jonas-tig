@@ -348,6 +348,7 @@ TIG_OBJS = \
 	src/draw.o \
 	src/prompt.o \
 	src/display.o \
+	src/navbar.o \
 	src/view.o \
 	src/search.o \
 	src/parse.o \

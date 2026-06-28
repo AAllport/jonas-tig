@@ -20,6 +20,7 @@
 #include "tig/search.h"
 #include "tig/draw.h"
 #include "tig/display.h"
+#include "tig/navbar.h"
 
 /*
  * Navigation
@@ -679,6 +680,7 @@ update_view(struct view *view)
 	/* Update the title _after_ the redraw so that if the redraw picks up a
 	 * commit reference in view->ref it'll be available here. */
 	update_view_title(view);
+	redraw_navbar();
 	reset_search(view);
 	return true;
 }
